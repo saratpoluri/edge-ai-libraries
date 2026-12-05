@@ -7,14 +7,17 @@
 namespace sift_extractor::opencv {
 
 cv::KeyPoint to_keypoint(const SiftFeature &feature) {
+  SiftFeature annotated = feature;
+  assign_octave_from_scale(annotated);
   cv::KeyPoint point;
-  point.pt.x = feature.x;
-  point.pt.y = feature.y;
-  point.size = 2.0f * feature.scale;
-  point.angle = feature.orientation_degrees;
-  point.response = feature.response;
-  point.octave = 0;
-  point.class_id = -1;
+  point.pt.x = annotated.x;
+  point.pt.y = annotated.y;
+  point.size = 2.0f * annotated.scale;
+  point.angle = annotated.orientation_degrees;
+  point.response = annotated.response;
+  // OpenCV packs octave in the low bits; SLAM stacks often use octave as level.
+  point.octave = annotated.octave >= 0 ? annotated.octave : 0;
+  point.class_id = annotated.layer;
   return point;
 }
 

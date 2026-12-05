@@ -1,9 +1,28 @@
 # SIFT Extractor
 
 Intel GPU SIFT feature extraction and matching for registration, localization,
-reconstruction, inspection, and retrieval. Dual OpenCL and SYCL backends with
-an explicit dispatch API; optional packaging, Python bindings, and thin OpenCV
-type adapters.
+reconstruction, inspection, retrieval, and **visual SLAM front-ends**. Dual
+OpenCL and SYCL backends with an explicit dispatch API; optional packaging,
+Python bindings, and thin OpenCV type adapters.
+
+## SLAM consumers
+
+ORB-SLAM3 sample and Collaborative SLAM integrate against this library. For
+those packages prefer an **OpenCL-only** build so gcc/`dpkg-buildpackage` /
+`colcon` do not require `icpx`:
+
+```bash
+cmake -S . -B build-opencl -DCMAKE_BUILD_TYPE=Release \
+  -DSIFT_ENABLE_SYCL=OFF -DSIFT_ENABLE_OPENCL=ON \
+  -DSIFT_BUILD_OPENCV_ADAPTER=ON -DSIFT_BUILD_TESTS=ON
+cmake --build build-opencl --parallel
+```
+
+Debian packaging under `debian/` configures the same OpenCL-primary flags.
+Helpers for SLAM glue (header-only): `sift_extractor/match.hpp` (host/OpenCL
+match, Lowe ratio, mutual match), `assign_octave_from_scale`, and
+`filter_features_by_mask` in `features.hpp`. Performance tuning belongs on
+target GPU hardware; this tree gates on functional host tests.
 
 Public quality and performance comparisons use OpenCV, OpenCL, and SYCL—backends
 are **not** algorithm-equivalent (feature counts, thresholds, and timings are

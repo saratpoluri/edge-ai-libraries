@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 #include "sift_extractor/opencl_extractor.hpp"
 
+#include <cmath>
+
 #include "opencl_extrema.hpp"
 
 #include <algorithm>
@@ -58,6 +60,8 @@ std::vector<SiftFeature> OpenCLExtractor::extract(const float *pixels, int width
     out.scale = feature.point.keypoint.image_sigma;
     out.orientation_degrees = feature.point.orientation_degrees;
     out.response = feature.point.keypoint.local.response;
+    out.octave = feature.point.keypoint.octave;
+    out.layer = static_cast<int>(std::lround(feature.point.keypoint.local.scale));
     out.descriptor = feature.descriptor;
     features.push_back(out);
   }

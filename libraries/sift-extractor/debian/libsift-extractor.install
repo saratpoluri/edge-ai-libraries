@@ -1,0 +1,4 @@
+usr/bin/extract_and_match
+usr/bin/time_sift_extract
+usr/bin/soak_sift_extract
+usr/share/sift_extractor/*

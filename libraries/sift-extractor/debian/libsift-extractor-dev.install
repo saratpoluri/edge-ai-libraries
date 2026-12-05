@@ -1,0 +1,5 @@
+usr/include/sift_extractor/*
+usr/lib/*/cmake/sift_extractor/*
+usr/lib/*/pkgconfig/sift_extractor.pc
+usr/lib/*/libsift_*.a
+usr/lib/libsift_*.a

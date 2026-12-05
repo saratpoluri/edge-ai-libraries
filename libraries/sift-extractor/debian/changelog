@@ -1,0 +1,6 @@
+sift-extractor (0.1.0-1) unstable; urgency=medium
+
+  * OpenCL-primary packaging for SLAM consumers (no icpx / SYCL required).
+  * Adds match helpers, octave fields, and mask filter for integration.
+
+ -- ECI Maintainer <eci.maintainer@intel.com>  Sat, 05 Apr 2026 12:00:00 +0000

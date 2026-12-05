@@ -269,6 +269,12 @@ if(SIFT_ENABLE_OPENCL OR SIFT_ENABLE_SYCL)
     target_link_libraries(soak_sift_extract PRIVATE Threads::Threads)
   endif()
 
+  if(SIFT_BUILD_TESTS)
+    add_executable(test_host_match tests/test_host_match.cpp)
+    target_link_libraries(test_host_match PRIVATE sift_extractor)
+    add_test(NAME sift_extractor.host_match COMMAND test_host_match)
+  endif()
+
   if(SIFT_BUILD_OPENCV_ADAPTER)
     find_package(OpenCV REQUIRED COMPONENTS core)
     add_library(sift_opencv_adapter STATIC src/opencv_adapter.cpp)
@@ -363,6 +369,7 @@ if(SIFT_INSTALL_TARGETS)
     include/sift_extractor/features.hpp
     include/sift_extractor/backend.hpp
     include/sift_extractor/extractor.hpp
+    include/sift_extractor/match.hpp
     ${CMAKE_CURRENT_BINARY_DIR}/include/sift_extractor/version.hpp
     DESTINATION include/sift_extractor
   )

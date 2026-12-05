@@ -1,0 +1,31 @@
+Source: sift-extractor
+Maintainer: ECI Maintainer <eci.maintainer@intel.com>
+Section: libs
+Priority: optional
+Build-Depends: debhelper (>= 13),
+               pkg-config,
+               cmake (>= 3.20),
+               libopencv-dev (>= 4.2.0),
+               ocl-icd-opencl-dev | opencl-headers,
+               libopencl1 | ocl-icd-libopencl1
+
+Package: libsift-extractor-dev
+Architecture: any
+Section: libdevel
+Depends: libsift-extractor (= ${binary:Version}),
+         ${misc:Depends},
+         ocl-icd-opencl-dev | opencl-headers
+Description: Intel SIFT extractor — development files
+ GPU SIFT feature extraction and matching (OpenCL consumer build).
+ Headers, static libraries, CMake and pkg-config for SLAM / CV consumers.
+ Built without SYCL so gcc/g++ based packages can link without icpx.
+
+Package: libsift-extractor
+Architecture: amd64
+Multi-Arch: same
+Depends: ${shlibs:Depends}, ${misc:Depends},
+         intel-opencl-icd | mesa-opencl-icd | beignet-opencl-icd,
+         ocl-icd-libopencl1 | libopencl1
+Description: Intel SIFT extractor — OpenCL runtime libraries
+ OpenCL SIFT extract and match static libraries for Intel GPUs.
+ Does not install the GPU driver stack; provide OpenCL ICD on the host.
