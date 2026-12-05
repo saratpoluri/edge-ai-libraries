@@ -25,7 +25,7 @@ marketing segments. The table lists the profiles:
 | ------- | ------ |
 | `computer_vision` | Computer-vision pipelines, models, and runtimes | 
 | `federal_and_aerospace_ai_suite_handheld` | Federal and Aerospace handheld platform, application, and deterministic threat detection |
-| `federal_and_aerospace_ai_suite_mission_decision_support` | Federal and Aerospace mission decision support blueprint and deterministic threat detection |
+| `federal_and_aerospace_ai_suite_mission_sensing_service` | Federal and Aerospace mission sensing service blueprint and deterministic threat detection |
 | `federal_and_aerospace_ai_suite_uncrewed_aerial_vehicle` | Federal and Aerospace uncrewed aerial vehicle platform and applications |
 | `health_and_life_science_ai_suite` | Patient and vitals monitoring || `inferencing` | Core AI inferencing runtime |
 | `manufacturing_ai_suite` | Industrial inspection and defect detection |
@@ -40,6 +40,7 @@ marketing segments. The table lists the profiles:
 For simplicity, the OEP installer is presented as a single self-contained shell script (located at [`rendered/openedge-cli`](rendered/openedge-cli)) that can be downloaded and then run in a shell environment. 
 
 - install components from a profile, or
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/main/frameworks/oep-installer-cli/rendered/openedge-cli | bash -s -- install computer_vision
 ```
@@ -47,6 +48,11 @@ curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-librarie
 - install an individual component
 ```bash
 curl -fsSL https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/main/frameworks/oep-installer-cli/rendered/openedge-cli | bash -s -- install smart_parking
+```
+
+- install a Windows component
+```powershell
+& ([scriptblock]::Create((Invoke-WebRequest -UseBasicParsing -Uri 'https://raw.githubusercontent.com/open-edge-platform/edge-ai-libraries/refs/heads/main/frameworks/oep-installer-cli/rendered/openedge-cli.ps1').Content)) install openvino
 ```
 
 <hr>
@@ -124,12 +130,12 @@ where `--gpu` applies to the smart_parking component.
 > Omit `--<component-name>` if there is only a single component or the specified options apply to all components.  
 
 The Federal and Aerospace profiles provide handheld, uncrewed aerial vehicle, and
-mission decision support blueprints, applications, and deterministic threat detection:
+mission sensing service blueprints, applications, and deterministic threat detection:
 
 ```bash
 openedge-cli install federal_and_aerospace_ai_suite_handheld
 openedge-cli install federal_and_aerospace_ai_suite_uncrewed_aerial_vehicle
-openedge-cli install federal_and_aerospace_ai_suite_mission_decision_support
+openedge-cli install federal_and_aerospace_ai_suite_mission_sensing_service
 ```
 
 The platform blueprints can also be installed independently:
@@ -137,7 +143,7 @@ The platform blueprints can also be installed independently:
 ```bash
 openedge-cli install handheld_blueprint
 openedge-cli install uncrewed_aerial_vehicle_blueprint
-openedge-cli install mission_decision_support_blueprint
+openedge-cli install mission_sensing_service_blueprint
 ```
 
 The UAV applications can be installed independently:
@@ -168,12 +174,18 @@ openedge-cli list --sbom computer_vision   # list installed system-level compone
 
 ### Installation Locations 
 
-The OEP installer installs the specified components under the following locations:
-- Any component workspace files under `~/.local/open-edge-platform/<component-name>`.  
-- Installation logs under `~/.local/open-edge-platform/openedge-cli/*.logs`.  
-- A replica of the OEP installer under `~/.local/bin`.  
-- A bash auto-completion script under `~/.local/share/bash-completion`.  
-- A `SKILL.md` under `~/.agents/skills/openedge-cli/SKILL.md`.    
+Under Linux, the OEP installer installs the specified components under the following locations:
+- Any component workspace files are under `~/.local/open-edge-platform/<component-name>`.  
+- Installation logs are under `~/.local/open-edge-platform/openedge-cli/*.logs`.  
+- A replica of the OEP installer is under `~/.local/bin`.  
+- A bash auto-completion script is under `~/.local/share/bash-completion`.  
+- A `SKILL.md` is under `~/.agents/skills/openedge-cli/SKILL.md`.    
+
+On Windows, the OEP intsaller installs the specified components under the following locations:
+- Any component workspaces are under `%LOCALAPPDATA%\open-edge-platform\<component-name>`.  
+- Installer logs are under `%LOCALAPPDATA%\open-edge-platform\openedge-cli`.   
+- Installed CLI and completion scripts remain under `%LOCALAPPDATA%\Programs\openedge-cli`.   
+- An agent skill is installed under `~/.agents/skills/openedge-cli-windows/SKILL.md`.   
 
 ### Bootstrapping
 
@@ -201,7 +213,7 @@ For bootstrapping with different modules/profiles, use the commands below:
 ./openedge-cli bootstrap --family=debian \
   federal_and_aerospace_ai_suite_handheld \
   federal_and_aerospace_ai_suite_uncrewed_aerial_vehicle \
-  federal_and_aerospace_ai_suite_mission_decision_support \
+  federal_and_aerospace_ai_suite_mission_sensing_service \
   -o rendered/openedge-cli-federal-aerospace
 ```
 

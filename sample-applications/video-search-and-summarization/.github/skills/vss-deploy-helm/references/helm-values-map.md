@@ -87,7 +87,7 @@ This map is grounded in `chart/Chart.yaml`, `chart/values.yaml`, the override fi
 | `pipelinemanager.env.SEARCH_FEATURE` | `FEATURE_OFF` | Turned on by search/unified/dual overrides. |
 | `nginx.service.type` | `NodePort` | External UI access is via service `vss-nginx` when release name is `vss`. |
 | `ovms.enabled` | `false`; summary/search/unified overrides set true except vLLM override disables it | OVMS inference backend. |
-| `ovms.image.repository/tag/Gputag` | `openvino/model_server` / `2026.4.1` / `2026.4.1-gpu` | Template chooses GPU tag when OVMS device uses GPU. |
+| `ovms.image.repository/tag/Gputag` | `openvino/model_server` / `2026.5.0` / `2026.5.0-gpu` | Template chooses GPU tag when OVMS device uses GPU. |
 | `ovms.claimSize` | `6Gi` from parent | OVMS model PVC size. |
 | `videoingestion.claimSize` | `2Gi` from parent | Object-detection model PVC size. |
 | `multimodaldataprep.modelPvc.size` | chart value | DataPrep model-cache PVC size when enabled. |
@@ -108,7 +108,7 @@ This map is grounded in `chart/Chart.yaml`, `chart/values.yaml`, the override fi
 | `vllm.model.maxNumBatchedTokens` | `2048` | vLLM batching limit. |
 | `vllm.model.tensorParallelSize` | `1` | vLLM tensor parallel size. |
 | `rabbitmq.enabled` | `false` | Enabled by summary/unified. Service name `rabbitmq`. |
-| `audioanalyzer.enabled` | `false` | Enabled by summary/unified. Image `intel/audio-analyzer:2026.3.0-20261027-weekly`. |
+| `audioanalyzer.enabled` | `false` | Enabled by summary/unified. Image `intel/audio-analyzer:2026.3.0-rc1`. |
 | `videoingestion.enabled` | `false` | Enabled by summary/unified. Image `intel/video-ingestion:2026.3.0-rc1`. |
 | `multimodalembeddingms.enabled` | `false` | Enabled by search/unified. Image `intel/multimodal-embedding-serving:2026.3.0-rc1`. |
 | `multimodaldataprep.enabled` | `false` | Enabled by search/unified. Image `intel/multimodal-dataprep:2026.3.0-rc1`. |
