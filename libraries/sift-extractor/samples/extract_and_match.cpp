@@ -76,7 +76,8 @@ std::vector<MatchResult> match_features_host(
     }
     out[qi].match = best_index;
     out[qi].score = best;
-    out[qi].ambiguity = second / (best + 1.0e-6f);
+    out[qi].ambiguity =
+        (second >= 0.0f) ? second / (best + 1.0e-6f) : 1.0f;
   }
   return out;
 }

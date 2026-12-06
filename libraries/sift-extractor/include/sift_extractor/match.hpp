@@ -43,7 +43,10 @@ match_host(const std::vector<SiftFeature> &query,
     }
     out[qi].match = best_index;
     out[qi].score = best;
-    out[qi].ambiguity = second / (best + 1.0e-6f);
+    // No second neighbor → Lowe ratio is undefined; treat as maximally
+    // ambiguous (matches OpenCL/SYCL kernels) so callers reject.
+    out[qi].ambiguity =
+        (second >= 0.0f) ? second / (best + 1.0e-6f) : 1.0f;
     if (best_index >= 0) {
       out[qi].match_x = train[static_cast<std::size_t>(best_index)].x;
       out[qi].match_y = train[static_cast<std::size_t>(best_index)].y;

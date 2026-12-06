@@ -6,19 +6,18 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <utility>
+#include <vector>
 
 namespace {
 
-sift_extractor::SiftFeature make_unit(float fill, float x = 0.0f, float y = 0.0f) {
+sift_extractor::SiftFeature make_axis(int axis, float x = 0.0f, float y = 0.0f) {
   sift_extractor::SiftFeature f;
   f.x = x;
   f.y = y;
   f.scale = 1.6f;
   f.descriptor.fill(0.0f);
-  f.descriptor[0] = fill;
-  // Renormalize first two bins for a simple unit-ish vector.
-  const float n = std::sqrt(fill * fill);
-  if (n > 0.0f) f.descriptor[0] = fill / n;
+  f.descriptor[static_cast<std::size_t>(axis)] = 1.0f;
   return f;
 }
 
@@ -32,13 +31,14 @@ int main() {
   using sift_extractor::match_host;
   using sift_extractor::match_mutual;
 
-  SiftFeature a = make_unit(1.0f, 10.0f, 10.0f);
-  SiftFeature b = make_unit(1.0f, 12.0f, 10.0f);
-  SiftFeature c = make_unit(0.0f, 50.0f, 50.0f);
-  c.descriptor[1] = 1.0f;
+  // Orthogonal unit axes: a0↔b0 and a1↔b1 are unique nearest neighbors.
+  SiftFeature a0 = make_axis(0, 10.0f, 10.0f);
+  SiftFeature a1 = make_axis(1, 20.0f, 20.0f);
+  SiftFeature b0 = make_axis(0, 12.0f, 10.0f);
+  SiftFeature b1 = make_axis(1, 22.0f, 20.0f);
 
-  const std::vector<SiftFeature> query{a};
-  const std::vector<SiftFeature> train{b, c};
+  const std::vector<SiftFeature> query{a0};
+  const std::vector<SiftFeature> train{b0, b1};
   const auto raw = match_host(query, train);
   if (raw.size() != 1 || raw[0].match != 0) {
     std::cerr << "host match failed to pick nearest descriptor\n";
@@ -50,9 +50,16 @@ int main() {
     return 1;
   }
 
-  const auto mutual = match_mutual({a}, {b}, 0.95f);
-  if (mutual.size() != 1 || mutual[0].first != 0 || mutual[0].second != 0) {
-    std::cerr << "mutual match failed\n";
+  // Mutual needs ≥2 features per side so Lowe ambiguity is defined.
+  const auto mutual = match_mutual({a0, a1}, {b0, b1}, 0.95f);
+  if (mutual.size() != 2) {
+    std::cerr << "mutual match failed, got " << mutual.size() << " pairs\n";
+    return 1;
+  }
+  if (!(mutual[0] == std::make_pair(0, 0) || mutual[0] == std::make_pair(1, 1)) ||
+      !(mutual[1] == std::make_pair(0, 0) || mutual[1] == std::make_pair(1, 1)) ||
+      mutual[0] == mutual[1]) {
+    std::cerr << "mutual match indices unexpected\n";
     return 1;
   }
 
@@ -64,10 +71,13 @@ int main() {
     return 1;
   }
 
-  std::vector<unsigned char> mask(100, 0);
-  mask[10 * 10 + 10] = 255;
-  const auto kept = filter_features_by_mask({a, b}, mask.data(), 10, 10);
-  if (kept.size() != 1 || kept[0].x != 10.0f) {
+  // 10x10 mask; keep feature at (5,5), drop (8,8).
+  std::vector<unsigned char> mask(10 * 10, 0);
+  mask[5 * 10 + 5] = 255;
+  SiftFeature inside = make_axis(0, 5.0f, 5.0f);
+  SiftFeature outside = make_axis(0, 8.0f, 8.0f);
+  const auto kept = filter_features_by_mask({inside, outside}, mask.data(), 10, 10);
+  if (kept.size() != 1 || kept[0].x != 5.0f) {
     std::cerr << "mask filter failed\n";
     return 1;
   }
